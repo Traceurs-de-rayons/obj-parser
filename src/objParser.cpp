@@ -146,9 +146,14 @@ bool ObjReader::parseFromFile(const std::string& path, ReaderConfig config) {
 	if (config.filepath.empty())
 		config.filepath = path;
 
+	if (!std::filesystem::is_regular_file(path)) {
+		clear();
+		errors_.push_back({ { config.filepath }, "Not a regular file: " + path });
+		return false;
+	}
+
 	std::ifstream in(path, std::ios_base::in);
-	if (!in.is_open())
-	{
+	if (!in.is_open()) {
 		clear();
 		errors_.push_back({ { config.filepath }, "Cannot open file: " + path });
 		return false;
@@ -260,6 +265,8 @@ bool ObjReader::parseFromStream(std::istream& in, const ReaderConfig& config) {
 
 	for (ParseError& e : errors_)
 		e.location.filepath = config.filepath;
+
+	errors_.push_back({ { config.filepath }, "Obj file contains no faces" });
 
 	return valid();
 }
