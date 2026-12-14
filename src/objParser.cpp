@@ -260,13 +260,14 @@ bool ObjReader::parseFromStream(std::istream& in, const ReaderConfig& config) {
 				mesh.numFaceVertices.push_back(3);
 				mesh.materialIds.push_back(currentMaterial);
 			}
+
+				if (mesh.indices.empty())
+					errors_.push_back({ { config.filepath }, "Obj file contains no faces" });
 		}
 	}
 
 	for (ParseError& e : errors_)
 		e.location.filepath = config.filepath;
-
-	errors_.push_back({ { config.filepath }, "Obj file contains no faces" });
 
 	return valid();
 }
